@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #060818;
+  color: #f4f7ff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(circle at 10% 20%, #1a2660, #060818 55%); }
+
+.shell {
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+header {
+  margin-bottom: 1.2rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+}
+
+header p { color: #b7c2e4; margin-top: 0.35rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: linear-gradient(135deg, #0f1639, #0a1029);
+  border: 1px solid #28356e;
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+
+h2 { margin-top: 0; font-size: 1.05rem; }
+
+label { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: .65rem; color: #dce6ff; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+input, select, textarea, button {
+  border-radius: 10px;
+  border: 1px solid #2f3d77;
+  background: #0d1434;
+  color: #f8faff;
+  padding: .6rem .7rem;
+}
+button {
+  cursor: pointer;
+  background: linear-gradient(120deg, #4871ff, #00b3ff);
+  border: none;
+  font-weight: 600;
+}
+button.secondary { background: linear-gradient(120deg, #8a64ff, #c160ff); }
+button:hover { filter: brightness(1.08); }
+
+.risk-track { height: 12px; background: #1c2857; border-radius: 12px; overflow: hidden; }
+.risk-fill { height: 100%; transition: width .35s ease; }
+.risk-meter p { margin: .35rem 0 0; color: #b7c2e4; }
+
+.check-row { flex-direction: row; align-items: center; gap: .45rem; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #8de1ff; }
+.counterfactual { color: #ffe19d; }
+pre {
+  max-height: 170px;
+  overflow: auto;
+  background: #060b1f;
+  border-radius: 12px;
+  padding: .8rem;
+  border: 1px solid #25315f;
+}
+
+footer {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: #9cd2ff;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #25eaa2;
+  box-shadow: 0 0 12px #25eaa2;
+}
+
+@media (max-width: 700px) {
+  .shell { padding: 1rem; }
+  .form-grid { grid-template-columns: 1fr; }
+}

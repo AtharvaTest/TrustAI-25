@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustAI Command Console</title>
+  <style>
+    body{margin:0;font-family:Inter,system-ui;background:radial-gradient(circle at 10% 20%,#1a2660,#060818 55%);color:#f4f7ff}
+    .shell{padding:2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+    .card{background:linear-gradient(135deg,#0f1639,#0a1029);border:1px solid #28356e;border-radius:16px;padding:1rem}
+    input,select,textarea,button{width:100%;margin-top:.35rem;margin-bottom:.6rem;padding:.6rem;border-radius:8px;border:1px solid #2f3d77;background:#0d1434;color:#fff}
+    button{background:linear-gradient(120deg,#4871ff,#00b3ff);border:none;font-weight:700;cursor:pointer}
+    .risk-track{height:12px;background:#1c2857;border-radius:12px;overflow:hidden}.risk-fill{height:100%;background:#26d39d;width:0%}
+    pre{max-height:180px;overflow:auto;background:#060b1f;border-radius:12px;padding:.8rem}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <h1>TrustAI Command Console</h1>
+  <p>Explainable, accountable AI decision support for high-stakes operations.</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Live Intake</h2>
+      <label>Location<select id="location"><option value="public">Public</option><option value="restricted">Restricted</option></select></label>
+      <label>Face<select id="face"><option value="true">Visible</option><option value="false">Concealed</option></select></label>
+      <label>Object<select id="object"><option value="none">None</option><option value="bag">Bag</option><option value="metal">Metal</option></select></label>
+      <label>Lighting<select id="lighting"><option value="normal">Normal</option><option value="low">Low</option></select></label>
+      <label>Duration<input id="duration" type="number" value="2" /></label>
+      <button onclick="generate()">Generate Explainable Alert</button>
+    </section>
+    <section class="card">
+      <h2>AI Output</h2>
+      <div class="risk-track"><div id="riskFill" class="risk-fill"></div></div>
+      <p id="riskLabel">No alert yet.</p>
+      <ul id="explanations"></ul>
+      <p id="status">System ready.</p>
+    </section>
+    <section class="card">
+      <h2>Audit JSON</h2>
+      <button onclick="fetchAudit()">Fetch Current Alert Audit</button>
+      <pre id="audit">No audit loaded.</pre>
+    </section>
+  </div>
+</div>
+<script>
+const API_BASE = 'http://localhost:5000';
+let currentAlert = null;
+async function generate(){
+  try{
+    const payload={location_type:location.value,face_visible:face.value==='true',object:object.value,duration_minutes:Number(duration.value),lighting:lighting.value};
+    const res = await fetch(`${API_BASE}/analyze_alert`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await res.json();
+    currentAlert = data;
+    const risk = Math.round(data.ai_output.risk_score*100);
+    riskFill.style.width=`${risk}%`;
+    riskFill.style.background = risk>65?'#ff5470':risk>35?'#ffbb5c':'#26d39d';
+    riskLabel.textContent=`Alert ${data.alert_id} | Risk ${risk}% | Confidence ${Math.round(data.ai_output.confidence*100)}%`;
+    explanations.innerHTML = data.ai_output.explanation.map(i=>`<li>${i}</li>`).join('');
+    status.textContent='Alert generated successfully';
+  }catch(e){status.textContent='Error: '+e.message}
+}
+async function fetchAudit(){
+  if(!currentAlert){status.textContent='Generate an alert first';return;}
+  const res = await fetch(`${API_BASE}/audit/${currentAlert.alert_id}`);
+  const data = await res.json();
+  audit.textContent = JSON.stringify(data,null,2);
+}
+</script>
+</body>
+</html>
